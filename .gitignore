@@ -106,3 +106,9 @@ Desktop.ini
 # =============================================================================
 .agent/
 agent-prompt-*.md
+# Claude Code: personal settings stay local; .claude/settings.json is shared
+.claude/settings.local.json
+CLAUDE.local.md
+
+# PR screenshots (docs/dev/workflow.md, section 5): attached to PRs, never committed
+.screenshots/

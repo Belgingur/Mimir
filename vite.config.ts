@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import {
   COMMIT_ENV_VAR,
   COMMIT_META_NAME,
@@ -64,7 +64,19 @@ const buildCommitInfo = (): Plugin => {
   };
 };
 
-export default defineConfig({
+/** Local testing against real data: with FORECAST_DATA_PROXY set in .env to an
+ *  origin that serves /forecast-data, the dev and preview servers fetch
+ *  /forecast-data from there. The browser stays on its own origin, so that
+ *  server needs no CORS headers. It isn't a VITE_ variable, so it never
+ *  reaches the bundle, and production builds don't use it. */
+const forecastDataProxy = (mode: string) => {
+  const target = loadEnv(mode, process.cwd(), "").FORECAST_DATA_PROXY;
+  return target ? { "/forecast-data": { target, changeOrigin: true } } : undefined;
+};
+
+export default defineConfig(({ mode }) => ({
+  server: { proxy: forecastDataProxy(mode) },
+  preview: { proxy: forecastDataProxy(mode) },
   plugins: [weatherLoopIcon(), buildCommitInfo()],
   define: {
     global: "globalThis",
@@ -91,4 +103,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

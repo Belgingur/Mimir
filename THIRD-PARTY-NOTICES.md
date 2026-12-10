@@ -38,6 +38,24 @@ Credited in the app's map info panel, as both providers' terms require.
 
 ---
 
+## Glacier outlines — IS 50V, Náttúrufræðistofnun Íslands
+
+The ice-cap outlines (`public/data/glacier-outlines.geojson`) are built from the
+IS 50V Vatnafar layer (surface water, glacier polygons) of
+[Náttúrufræðistofnun Íslands](https://www.natt.is/en/resources/open-data),
+licensed under
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+
+Mímir changes them: `scripts/build-glacier-outlines.mjs` turns the polygons
+into lines, simplifies them to 20 m and drops rings under 0.1 km². The file
+records its source, the changes and the licence.
+
+Credited in the app's map info panel as "Glaciers © IS 50V Vatnafar,
+Náttúrufræðistofnun, simplified, CC BY 4.0", with links to the source and the
+licence, as CC BY 4.0 requires.
+
+---
+
 ## Place names
 
 Settlement names are built from public-domain sources by

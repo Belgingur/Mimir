@@ -57,6 +57,7 @@ Environment variables are read by Vite and must use the `VITE_` prefix. Copy `.e
 | ------------------------- | -------: | --------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_MAPTILER_KEY`       |      Yes | MapTiler key for the Positron basemap style.                                                                                      |
 | `VITE_INHOUSE_ROOT`       |       No | Origin prefix for forecast data requests. Defaults to same-origin. Set to a CDN or API origin without appending `/forecast-data`. |
+| `FORECAST_DATA_PROXY`     |       No | Local testing only: an origin whose `/forecast-data` the dev and preview servers proxy, so a local build shows that server's current forecasts. The origin needs no CORS headers. Never in the bundle. |
 | `VITE_BELGINGUR_BASE_URL` |       No | Base URL for wavegram PNG endpoints. Defaults to `https://wod.belgingur.is`. Set to empty to disable outbound wavegram calls.     |
 | `VITE_WOD_API_USER`       |       No | Enables the optional [meteogram](#meteogram) feature (needs `VITE_WOD_API_PASSWORD` too). WOD deployment username.                |
 | `VITE_WOD_API_PASSWORD`   |       No | Enables the optional [meteogram](#meteogram) feature (needs `VITE_WOD_API_USER` too). WOD deployment password.                    |
@@ -78,6 +79,8 @@ npm run test:watch     # run tests in watch mode
 ## Forecast Data
 
 Mímir expects forecast data under a `forecast-data` catalog. In local development this means placing files under `public/forecast-data/`. If `VITE_INHOUSE_ROOT` is set, requests go to that origin instead.
+
+To test locally against a live data server instead, set `FORECAST_DATA_PROXY` to its origin in `.env` and run `npm run dev` or `npm run preview`. Those servers then fetch `/forecast-data` from it, and `public/forecast-data/` is ignored.
 
 The conversion scripts write to `<out-root>/forecast-data/`; copy that directory's contents into `public/forecast-data/` for local development (the sample dataset in this repo follows that layout directly).
 

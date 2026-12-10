@@ -5,10 +5,11 @@ import {
   type StyleSpecification,
 } from "@maplibre/maplibre-gl-style-spec";
 import {
-  buildGlacierPattern,
   ensureForecastReferenceLayers,
   FORECAST_REFERENCE_LAYER_IDS,
-  GLACIER_PATTERN_ID,
+  GLACIER_OUTLINE_ATTRIBUTION,
+  GLACIER_OUTLINE_DATA_URL,
+  GLACIER_OUTLINE_SOURCE_ID,
   resolveWeatherBeforeId,
 } from "../src/lib/mapLayerOrder";
 import {
@@ -122,15 +123,27 @@ describe("ensureForecastReferenceLayers", () => {
     const addImage = vi.fn((id: string) => {
       images.add(id);
     });
+    const sources = new Set<string>();
+    const addSource = vi.fn((id: string, _source: unknown) => {
+      sources.add(id);
+    });
     const map = {
       getStyle: () => ({ layers }),
+      getSource: (id: string) => (sources.has(id) ? { id } : undefined),
+      addSource,
       getLayer: (id: string) => (present.has(id) ? { id } : undefined),
       hasImage: (id: string) => images.has(id),
       addImage,
       addLayer,
       setLayoutProperty,
     };
-    return { map: map as never, addLayer, addImage, setLayoutProperty };
+    return {
+      map: map as never,
+      addLayer,
+      addImage,
+      addSource,
+      setLayoutProperty,
+    };
   }
 
   it("reuses basemap sources for all forecast reference details", () => {
@@ -144,14 +157,16 @@ describe("ensureForecastReferenceLayers", () => {
     );
     expect(addLayer.mock.calls.every(([, beforeId]) => beforeId === "place_other"))
       .toBe(true);
+    // Every layer but the glacier outline reuses the basemap's tiles.
+    const tileLayers = addLayer.mock.calls.filter(
+      ([layer]) => layer.id !== FORECAST_REFERENCE_LAYER_IDS.glacierOutline,
+    );
     expect(
-      addLayer.mock.calls.every(
-        ([layer]) => layer.source === "openmaptiles",
-      ),
+      tileLayers.every(([layer]) => layer.source === "openmaptiles"),
     ).toBe(true);
-    expect(
-      addLayer.mock.calls.every(([layer]) => Array.isArray(layer.filter)),
-    ).toBe(true);
+    expect(tileLayers.every(([layer]) => Array.isArray(layer.filter))).toBe(
+      true,
+    );
   });
 
   it("puts the forecast under the fallback style's own outline, which is all the reference there is", () => {
@@ -261,7 +276,7 @@ describe("ensureForecastReferenceLayers", () => {
     );
   });
 
-  it("marks glaciers with a wash and a stipple, never an outline", () => {
+  it("marks glaciers with a wash alone, never a tile outline or a pattern", () => {
     const { map, addLayer, addImage } = makeMap();
     ensureForecastReferenceLayers(map, "place_other");
     ensureForecastReferenceLayers(map, "place_other");
@@ -276,15 +291,42 @@ describe("ensureForecastReferenceLayers", () => {
 
     expect(glacierLayers.map((layer) => layer.id)).toEqual([
       FORECAST_REFERENCE_LAYER_IDS.glacierFill,
-      FORECAST_REFERENCE_LAYER_IDS.glacierStipple,
     ]);
     // The tiles cut glacier polygons at the tile edge: any line, or a fill's
     // antialiased edge, would draw the tile grid across the ice.
     expect(glacierLayers.every((layer) => layer.type === "fill")).toBe(true);
     expect(glacierLayers.every((layer) => layer.paint?.["fill-antialias"] === false)).toBe(true);
     expect(glacierLayers.every((layer) => layer["source-layer"] === "landcover")).toBe(true);
-    expect(glacierLayers[1].paint?.["fill-pattern"]).toBe(GLACIER_PATTERN_ID);
-    expect(addImage).toHaveBeenCalledTimes(1);
+    // White dots on a weather map read as falling snow.
+    expect(glacierLayers[0].paint?.["fill-pattern"]).toBeUndefined();
+    expect(addImage).not.toHaveBeenCalled();
+  });
+
+  it("outlines glaciers from their own line file, credited, added once", () => {
+    const { map, addLayer, addSource } = makeMap();
+    ensureForecastReferenceLayers(map, "place_other");
+    ensureForecastReferenceLayers(map, "place_other");
+    const outline = addLayer.mock.calls
+      .map(([layer]) => layer)
+      .filter(
+        (layer) => layer.id === FORECAST_REFERENCE_LAYER_IDS.glacierOutline,
+      );
+
+    expect(addSource).toHaveBeenCalledTimes(1);
+    expect(addSource).toHaveBeenCalledWith(GLACIER_OUTLINE_SOURCE_ID, {
+      type: "geojson",
+      data: GLACIER_OUTLINE_DATA_URL,
+      attribution: GLACIER_OUTLINE_ATTRIBUTION,
+    });
+    // CC BY 4.0: name the source, link the licence, say it was changed.
+    expect(GLACIER_OUTLINE_ATTRIBUTION).toContain("Náttúrufræðistofnun");
+    expect(GLACIER_OUTLINE_ATTRIBUTION).toContain(
+      "https://creativecommons.org/licenses/by/4.0/",
+    );
+    expect(GLACIER_OUTLINE_ATTRIBUTION).toContain("simplified");
+    expect(outline).toHaveLength(1);
+    expect(outline[0].type).toBe("line");
+    expect(outline[0].source).toBe(GLACIER_OUTLINE_SOURCE_ID);
   });
 
   it("produces layers the style spec accepts", () => {
@@ -292,20 +334,13 @@ describe("ensureForecastReferenceLayers", () => {
     ensureForecastReferenceLayers(map, "place_other");
     const style = {
       version: 8,
-      sources: { openmaptiles: { type: "vector", url: "https://example.test/tiles.json" } },
+      sources: {
+        openmaptiles: { type: "vector", url: "https://example.test/tiles.json" },
+        [GLACIER_OUTLINE_SOURCE_ID]: { type: "geojson", data: GLACIER_OUTLINE_DATA_URL },
+      },
       layers: addLayer.mock.calls.map(([layer]) => layer),
     } as unknown as StyleSpecification;
     expect(validateStyleMin(style)).toEqual([]);
-  });
-
-  it("draws the stipple as two soft dots on a clear ground", () => {
-    const { width, height, data } = buildGlacierPattern();
-    const alpha = (x: number, y: number) => data[(y * width + x) * 4 + 3];
-    expect(data).toHaveLength(width * height * 4);
-    expect(alpha(4, 4)).toBe(255);
-    expect(alpha(14, 14)).toBe(255);
-    expect(alpha(14, 4)).toBe(0);
-    expect(alpha(0, 19)).toBe(0);
   });
 
   it("excludes maritime boundaries while retaining land borders", () => {

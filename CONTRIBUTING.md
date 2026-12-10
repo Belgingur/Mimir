@@ -2,6 +2,15 @@
 
 Thanks for your interest in contributing.
 
+## How changes reach this repo
+
+Mímir is developed in a private repository at Belgingur and published here as
+one commit per release (see [CHANGELOG.md](CHANGELOG.md)). Issues and pull
+requests are welcome here and reviewed in the open. An accepted pull request is
+applied to the private repository with you kept as its author, ships in the
+next release, and is credited in the changelog. GitHub then shows the pull
+request as closed rather than merged.
+
 ## Development setup
 
 Node **26+** is required (see `.nvmrc` and `engines` in `package.json`).

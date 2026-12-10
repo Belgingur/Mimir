@@ -69,7 +69,7 @@ export function resolveWeatherBeforeId(
 export const FORECAST_REFERENCE_LAYER_IDS = {
   lakeFill: "mimir-reference-lake-fill",
   glacierFill: "mimir-reference-glacier-fill",
-  glacierStipple: "mimir-reference-glacier-stipple",
+  glacierOutline: "mimir-reference-glacier-outline",
   coastHalo: "mimir-reference-coast-halo",
   coast: "mimir-reference-coast",
   riverHalo: "mimir-reference-river-halo",
@@ -106,41 +106,18 @@ const GLACIER_FILTER = [
   "glacier",
 ] as maplibregl.FilterSpecification;
 
-export const GLACIER_PATTERN_ID = "mimir-glacier-stipple";
-
 /**
- * The glacier stipple: two light dots, staggered, in a 10 px cell, drawn at
- * twice its CSS size. A repeating pattern is anchored to the world, not to
- * the tile, so it carries across tile edges without a seam.
+ * Glacier outlines come from their own file, built by
+ * scripts/build-glacier-outlines.mjs, because the basemap's glacier polygons
+ * are cut at every tile edge. The file holds lines, not polygons, so tiling
+ * it never draws a false edge either. An empty collection draws nothing.
  */
-export function buildGlacierPattern(): {
-  width: number;
-  height: number;
-  data: Uint8Array;
-} {
-  const size = 20;
-  const radius = 1.9;
-  const centres: [number, number][] = [
-    [5, 5],
-    [15, 15],
-  ];
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const d = Math.min(
-        ...centres.map(([cx, cy]) => Math.hypot(x + 0.5 - cx, y + 0.5 - cy)),
-      );
-      const alpha = Math.max(0, Math.min(1, radius + 0.5 - d));
-      if (alpha === 0) continue;
-      const i = (y * size + x) * 4;
-      data[i] = 0xf4;
-      data[i + 1] = 0xfb;
-      data[i + 2] = 0xfd;
-      data[i + 3] = Math.round(255 * alpha);
-    }
-  }
-  return { width: size, height: size, data };
-}
+export const GLACIER_OUTLINE_SOURCE_ID = "mimir-glacier-outlines";
+export const GLACIER_OUTLINE_DATA_URL = "/data/glacier-outlines.geojson";
+/** CC BY 4.0 asks for the source, a link to the licence, and a note of changes. */
+export const GLACIER_OUTLINE_ATTRIBUTION =
+  '<a href="https://www.natt.is/en/resources/open-data" target="_blank" rel="noopener">IS 50V Vatnafar, Náttúrufræðistofnun</a>, simplified ' +
+  '(<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)';
 
 /** Basemap source layers hidden because Mímir draws its own above the forecast. */
 const BASEMAP_SOURCE_LAYERS_REDRAWN: ReadonlySet<string> = new Set([
@@ -294,15 +271,13 @@ export function ensureForecastReferenceLayers(
     },
   });
 
-  // Glaciers: a faint icy wash under a light stipple, the atlas convention.
-  // Ice caps are among the most recognisable shapes on a map of Iceland,
-  // Norway or the Alps, and the wash is as faint as the lakes' so the forecast
-  // colours still read true. Not an outline: from z7 the tiles cut glacier
-  // polygons exactly at the tile edge, with no buffer, so an outline (or a
-  // fill's antialiased edge) draws the tile grid across every ice cap.
-  if (landcoverSource && !map.hasImage(GLACIER_PATTERN_ID)) {
-    map.addImage(GLACIER_PATTERN_ID, buildGlacierPattern(), { pixelRatio: 2 });
-  }
+  // Glaciers: a faint icy wash, as faint as the lakes' so the forecast
+  // colours still read true. Ice caps are among the most recognisable shapes
+  // on a map of Iceland, Norway or the Alps. No dot pattern: white dots read
+  // as falling snow on a weather map. No outline from the tiles: from z7 they
+  // cut glacier polygons exactly at the tile edge, with no buffer, so an
+  // outline (or a fill's antialiased edge) draws the tile grid across every
+  // ice cap.
   addFill(FORECAST_REFERENCE_LAYER_IDS.glacierFill, landcoverSource, "landcover", {
     minzoom: 5,
     filter: GLACIER_FILTER,
@@ -320,15 +295,48 @@ export function ensureForecastReferenceLayers(
       ],
     },
   });
-  addFill(FORECAST_REFERENCE_LAYER_IDS.glacierStipple, landcoverSource, "landcover", {
-    minzoom: 5,
-    filter: GLACIER_FILTER,
-    paint: {
-      "fill-pattern": GLACIER_PATTERN_ID,
-      "fill-antialias": false,
-      "fill-opacity": 0.75,
-    },
-  });
+  // The ice cap's edge, from the outline file rather than the tiles (see
+  // GLACIER_OUTLINE_SOURCE_ID). Drawn with the wash, so only on a basemap
+  // that has one, and lighter than the coastline so a glacier never reads
+  // as sea.
+  if (landcoverSource) {
+    if (!map.getSource(GLACIER_OUTLINE_SOURCE_ID)) {
+      map.addSource(GLACIER_OUTLINE_SOURCE_ID, {
+        type: "geojson",
+        data: GLACIER_OUTLINE_DATA_URL,
+        attribution: GLACIER_OUTLINE_ATTRIBUTION,
+      });
+    }
+    orderedIds.push(FORECAST_REFERENCE_LAYER_IDS.glacierOutline);
+    if (!map.getLayer(FORECAST_REFERENCE_LAYER_IDS.glacierOutline)) {
+      map.addLayer(
+        {
+          id: FORECAST_REFERENCE_LAYER_IDS.glacierOutline,
+          type: "line",
+          source: GLACIER_OUTLINE_SOURCE_ID,
+          filter: ["all"],
+          minzoom: 5,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#2b5263",
+            "line-width": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              0.9,
+              8,
+              1.25,
+              11,
+              1.6,
+            ],
+            "line-opacity": 0.92,
+          },
+        },
+        labelBeforeId,
+      );
+    }
+  }
 
   const coastWidth = [
     "interpolate",

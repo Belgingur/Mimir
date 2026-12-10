@@ -21,4 +21,22 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The app and its tests are published; folders that aren't (an edition's
+    // own code, server code, release tooling) must stay out of their imports.
+    files: ["src/**", "tests/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(\\.\\./)+(edition|server|export|internal-docs)(/|$)",
+              message: "src/ and tests/ are published, so they can't import a private folder.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
