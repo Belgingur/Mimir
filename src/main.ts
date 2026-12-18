@@ -161,36 +161,30 @@ for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
   document.addEventListener(type, preventNativeGesture, { passive: false });
 }
 
-// Locale resolution: URL param (?lang=is) > URL path (/is or /en) > persisted preference > browser language > 'en'
+// Locale resolution: URL param (?lang=is) > persisted preference > browser language > 'en'.
+// The path plays no part: Mímir can be served from any folder, and a folder
+// named like a language (/pt/, /is/) must not choose one.
 const urlLocale = new URLSearchParams(location.search)
   .get("lang")
-  ?.toLowerCase();
-const pathLocale = location.pathname
-  .split("/")
-  .find((seg) => seg.length > 0)
   ?.toLowerCase();
 const savedLocale = persistedState?.locale;
 const browserLocale = navigator.language?.split("-")[0].toLowerCase();
 const resolvedLocale =
   urlLocale && hasLocale(urlLocale)
     ? urlLocale
-    : pathLocale && hasLocale(pathLocale)
-      ? pathLocale
-      : savedLocale && hasLocale(savedLocale)
-        ? savedLocale
-        : hasLocale(browserLocale)
-          ? browserLocale
-          : "en";
+    : savedLocale && hasLocale(savedLocale)
+      ? savedLocale
+      : hasLocale(browserLocale)
+        ? browserLocale
+        : "en";
 setLocale(resolvedLocale);
 hostPage.announceLocale(resolvedLocale);
 onLocaleChange(() => hostPage.announceLocale(getLocale()));
 
 // Only hide the language toggle when locale comes from a ?lang= query param —
 // that pattern is used for WordPress/iframe embedding where the host page
-// controls the language.  Path-based locale (/en, /is) is a regular navigated
-// URL; the toggle stays visible so the user can see (and override) the locale.
-// A host page that wants Mímir's toggle to own the language adds
-// `lang_menu=1`: ?lang= then only sets the starting language.
+// controls the language. A host page that wants Mímir's toggle to own the
+// language adds `lang_menu=1`: ?lang= then only sets the starting language.
 const localeIsUrlDriven =
   !!(urlLocale && hasLocale(urlLocale)) && !keepsLanguageMenu(location.search);
 

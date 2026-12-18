@@ -16,6 +16,7 @@
  */
 
 import type { ExtraPlace } from "./nearestPlace";
+import { appUrl } from "./appUrl";
 
 /**
  * Models that take another model's station list. BEL-IS (EC) runs on the same
@@ -29,7 +30,7 @@ export const STATION_LIST_FOR_MODEL: Readonly<Record<string, string>> = {
 
 /** The station file a model's list comes from. */
 export function stationListUrl(model: string): string {
-  return `/data/stations-${STATION_LIST_FOR_MODEL[model] ?? model}.json`;
+  return appUrl(`data/stations-${STATION_LIST_FOR_MODEL[model] ?? model}.json`);
 }
 
 /** `{ "cities": [[name, lon, lat, rank], ...] }`, as the iconography reads it. */

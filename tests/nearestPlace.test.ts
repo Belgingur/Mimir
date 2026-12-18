@@ -6,6 +6,7 @@ import {
   type PlaceOverride,
   type PlaceTuple,
 } from "../src/lib/nearestPlace";
+import { appUrl } from "../src/lib/appUrl";
 
 const PLACES: [string, number, number, number, string][] = [
   ["Reykjavík", -21.937, 64.143, 166212, "IS"],
@@ -121,7 +122,7 @@ describe("NearestPlaceIndex", () => {
     await index.load();
     // Once for the dataset and once for its overrides, however many loads.
     const urls = fetchMock.mock.calls.map(([url]) => url);
-    expect(urls).toEqual(["/data/places-overrides.json", "/data/places.json"]);
+    expect(urls).toEqual([appUrl("data/places-overrides.json"), appUrl("data/places.json")]);
     expect(index.isLoaded).toBe(true);
   });
 
@@ -129,7 +130,7 @@ describe("NearestPlaceIndex", () => {
     const fetchMock = stubFetch({ places: PLACES });
     const index = new NearestPlaceIndex();
     await index.load();
-    expect(fetchMock).toHaveBeenCalledWith("/data/places.json", {
+    expect(fetchMock).toHaveBeenCalledWith(appUrl("data/places.json"), {
       cache: "no-cache",
     });
   });
@@ -187,8 +188,8 @@ describe("place overrides", () => {
 
   it("moves a place to its corrected point", async () => {
     stubFetchByUrl({
-      "/data/places.json": { places: PLACES },
-      "/data/places-overrides.json": { overrides: [OVERRIDE] },
+      [appUrl("data/places.json")]: { places: PLACES },
+      [appUrl("data/places-overrides.json")]: { overrides: [OVERRIDE] },
     });
     const index = new NearestPlaceIndex();
     await index.load();
@@ -221,7 +222,7 @@ describe("place overrides", () => {
   });
 
   it("loads the dataset without corrections when the overrides file is missing", async () => {
-    stubFetchByUrl({ "/data/places.json": { places: PLACES } });
+    stubFetchByUrl({ [appUrl("data/places.json")]: { places: PLACES } });
     const index = new NearestPlaceIndex();
     await index.load();
     expect(index.isLoaded).toBe(true);

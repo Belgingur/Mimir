@@ -20,7 +20,7 @@
   "imageScale": "log1p",
   "format": "webp",
   "prefix": "lwe_precipitation_rate_",
-  "count": 121,
+  "count": 31,
   "fileTemplate": "lwe_precipitation_rate_{index:03d}.webp",
   "shape": {
     "width": 1440,

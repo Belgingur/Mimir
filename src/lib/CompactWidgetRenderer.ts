@@ -24,9 +24,10 @@ import type { IconPoint } from "../controllers/IconographyController";
 import type { IconMappingEntry } from "./WeatherWidgetRenderer";
 import type { AtlasResult, IconographyRenderer } from "./iconographyTypes";
 import { getBubbleMetrics, drawBubble } from "./iconographyBubble";
+import { appUrl } from "./appUrl";
 
-// ── Paths served from /public ────────────────────────────────────────────────
-const ICON_BASE = "/weather-icons";
+// ── Files served from public/, beside index.html ────────────────────────────
+const ICON_BASE = appUrl("weather-icons");
 
 // Identical list to WeatherWidgetRenderer — pre-loaded so every PNG is in
 // cache before the timeline slider advances to a new frame.

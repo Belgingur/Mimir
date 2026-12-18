@@ -78,7 +78,7 @@ npm run test:watch     # run tests in watch mode
 
 ## Forecast Data
 
-Mímir expects forecast data under a `forecast-data` catalog. In local development this means placing files under `public/forecast-data/`. If `VITE_INHOUSE_ROOT` is set, requests go to that origin instead.
+Mímir expects forecast data under a `forecast-data` catalog. In local development this means placing files under `public/forecast-data/`. If `VITE_INHOUSE_ROOT` is set, requests go to that origin instead; otherwise they go to `forecast-data/` in the folder Mímir is served from.
 
 To test locally against a live data server instead, set `FORECAST_DATA_PROXY` to its origin in `.env` and run `npm run dev` or `npm run preview`. Those servers then fetch `/forecast-data` from it, and `public/forecast-data/` is ignored.
 
@@ -88,10 +88,10 @@ The conversion scripts write to `<out-root>/forecast-data/`; copy that directory
 
 This repository includes a small sample dataset under `public/forecast-data/` so the viewer works out of the box after `npm run dev`. It contains:
 
-- **GFS** — 8 variables (temperature, wind speed/direction, precipitation, cloud cover, snow depth, snow fraction, and a combined 10 m wind U/V vector layer) for analysis time `2026-05-25_00`, 121 hourly frames (~5 days)
-- **GWES** — 3 wave variables (significant wave height, primary wave mean period, primary wave direction) for analysis time `2026-05-25_00`, 81 frames at 3-hour intervals (~10 days)
+- **GFS** — 8 variables (temperature, wind speed/direction, precipitation, cloud cover, snow depth, snow fraction, and a combined 10 m wind U/V vector layer) for analysis time `2026-05-25_00`, 31 hourly frames (the first 30 hours)
+- **GWES** — 3 wave variables (significant wave height, primary wave mean period, primary wave direction) for analysis time `2026-05-25_00`, 31 hourly frames (the first 30 hours)
 
-> **Note:** This is a fixed-date, single-analysis-run dataset intended for testing and demonstration only. It is not updated and should be replaced with real operational data for production use. See [`scripts/`](scripts/) for tools to convert your own NetCDF output into this format.
+> **Note:** This is a fixed-date, single-analysis-run dataset intended for testing and demonstration only. Today is past its last frame, so the viewer opens on that frame. It is not updated and should be replaced with real operational data for production use. See [`scripts/`](scripts/) for tools to convert your own NetCDF output into this format.
 
 ### Directory Structure
 
@@ -288,11 +288,11 @@ One `patch-package` patch is applied after install: `@luma.gl+webgl+9.3.3`, whic
 
 ## Deploying
 
-`npm run build` writes a static site to `dist/`; serve its contents from any static web server.
+`npm run build` writes a static site to `dist/`; serve its contents from any static web server, at the root of a site or from any folder of it (`https://example.org/maps/mimir/`). Without `VITE_INHOUSE_ROOT`, the forecast catalog is read from `forecast-data/` in that same folder.
 
 Each build records the commit it was built from, so you can check which one is live:
 
-- `version.json` at the site root, e.g. `curl -s https://<your-host>/version.json`, returns `{ "commit": "…", "builtAt": "…" }`. Serve it with `Cache-Control: no-cache` so it shows the latest upload.
+- `version.json` beside `index.html`, e.g. `curl -s https://<your-host>/version.json`, returns `{ "commit": "…", "builtAt": "…" }`. Serve it with `Cache-Control: no-cache` so it shows the latest upload.
 - The page carries the same commit in a meta tag. In the browser console: `document.querySelector('meta[name="mimir-commit"]').content`.
 
 The commit is `git rev-parse --short HEAD`, with `-dirty` added when tracked files have uncommitted changes. A build without git (from a tarball, say) uses the `MIMIR_COMMIT` environment variable if it is set, and `unknown` if not.

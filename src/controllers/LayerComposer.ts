@@ -115,6 +115,7 @@ import type { IconographyRenderer } from "../lib/iconographyTypes";
 import { t } from "../lib/i18n";
 import { formatWholeDegrees } from "../lib/formatTemperature";
 import { rasterLayerParameters } from "../lib/rasterBlending";
+import { appUrl } from "../lib/appUrl";
 
 type MapBoundsLike = {
   getWest(): number;
@@ -3122,7 +3123,7 @@ ${this.legendLabelsHtml(
   // Asterisk icon descriptor (Lucide asterisk, centred anchor so it sits
   // exactly on the station's map coordinate).
   private static readonly ASTERISK_ICON = {
-    url: "/data/asterisk.svg",
+    url: appUrl("data/asterisk.svg"),
     width: 24,
     height: 24,
     anchorX: 12,

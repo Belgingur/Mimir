@@ -75,6 +75,9 @@ const forecastDataProxy = (mode: string) => {
 };
 
 export default defineConfig(({ mode }) => ({
+  // Relative, so a build works from any folder of a site, not only its root.
+  // Mímir's own runtime files go through src/lib/appUrl.ts for the same reason.
+  base: "./",
   server: { proxy: forecastDataProxy(mode) },
   preview: { proxy: forecastDataProxy(mode) },
   plugins: [weatherLoopIcon(), buildCommitInfo()],

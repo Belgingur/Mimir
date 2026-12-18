@@ -19,7 +19,7 @@
   ],
   "format": "webp",
   "prefix": "significant_wave_height_",
-  "count": 81,
+  "count": 31,
   "fileTemplate": "significant_wave_height_{index:03d}.webp",
   "shape": {
     "width": 1440,

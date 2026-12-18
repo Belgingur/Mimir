@@ -15,6 +15,7 @@ import type {
   InhouseGroupId,
   ModelCoverage,
 } from "../src/lib/inhouseTypes";
+import { appFolderUrl } from "../src/lib/appUrl";
 
 /**
  * Typed view over the private catalog-state fields the tests set up directly.
@@ -303,9 +304,9 @@ describe("InhouseCatalogController", () => {
       expect(c.getInhouseRoot()).toBe("/foo");
     });
 
-    it("returns empty string when root is empty", () => {
+    it("falls back to the folder Mímir is served from when root is empty", () => {
       const c = new InhouseCatalogController(makeDeps({ inhouseRoot: "" }));
-      expect(c.getInhouseRoot()).toBe("");
+      expect(c.getInhouseRoot()).toBe(appFolderUrl());
     });
   });
 

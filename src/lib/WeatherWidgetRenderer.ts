@@ -26,12 +26,13 @@ import type { IconPoint } from "../controllers/IconographyController";
 import type { IconographyRenderer } from "./iconographyTypes";
 import { windDirectionBin } from "./windDirection";
 import { getBubbleMetrics, drawBubble } from "./iconographyBubble";
+import { appUrl } from "./appUrl";
 
-// ── Paths served from /public ────────────────────────────────────────────────
-const ICON_BASE = "/weather-icons";
-const DIRECTION_SVG = "/data/direction.svg";
-const WIND_SVG = "/data/wind.svg";
-const THERMO_SVG = "/data/thermometer.svg";
+// ── Files served from public/, beside index.html ────────────────────────────
+const ICON_BASE = appUrl("weather-icons");
+const DIRECTION_SVG = appUrl("data/direction.svg");
+const WIND_SVG = appUrl("data/wind.svg");
+const THERMO_SVG = appUrl("data/thermometer.svg");
 
 // All Yr.no weather-symbol codes (matches public/weather-icons/*.png).
 // Pre-loaded eagerly so every PNG is in cache before the time slider advances.

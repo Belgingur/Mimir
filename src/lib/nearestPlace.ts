@@ -13,6 +13,7 @@
 
 import KDBush from "kdbush";
 import { around, distance } from "geokdbush";
+import { appUrl } from "./appUrl";
 
 /** Tuple layout written by scripts/build-places.mjs. */
 export type PlaceTuple = [
@@ -56,8 +57,8 @@ export interface ExtraPlace {
  */
 export const DEFAULT_MAX_DISTANCE_KM = 250;
 
-const DEFAULT_DATASET_URL = "/data/places.json";
-const DEFAULT_OVERRIDES_URL = "/data/places-overrides.json";
+const DEFAULT_DATASET_URL = appUrl("data/places.json");
+const DEFAULT_OVERRIDES_URL = appUrl("data/places-overrides.json");
 
 /**
  * One correction to a Natural Earth point, from public/data/places-overrides.json.

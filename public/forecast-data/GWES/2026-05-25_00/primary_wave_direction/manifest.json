@@ -19,7 +19,7 @@
   ],
   "format": "webp",
   "prefix": "primary_wave_direction_",
-  "count": 81,
+  "count": 31,
   "fileTemplate": "primary_wave_direction_{index:03d}.webp",
   "shape": {
     "width": 1440,

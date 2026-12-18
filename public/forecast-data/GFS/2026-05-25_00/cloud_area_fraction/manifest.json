@@ -19,7 +19,7 @@
   ],
   "format": "webp",
   "prefix": "cloud_area_fraction_",
-  "count": 121,
+  "count": 31,
   "fileTemplate": "cloud_area_fraction_{index:03d}.webp",
   "shape": {
     "width": 1440,

@@ -19,7 +19,7 @@
   ],
   "format": "webp",
   "prefix": "air_temperature_at_2m_agl_",
-  "count": 121,
+  "count": 31,
   "fileTemplate": "air_temperature_at_2m_agl_{index:03d}.webp",
   "shape": {
     "width": 1440,

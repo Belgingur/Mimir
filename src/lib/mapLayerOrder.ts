@@ -14,6 +14,7 @@
 
 import type * as maplibregl from "maplibre-gl";
 import { FALLBACK_OUTLINE_LAYER_ID } from "./mapStartup";
+import { appUrl } from "./appUrl";
 
 /** OpenMapTiles source-layer that carries settlement + region labels. */
 export const PLACE_SOURCE_LAYER = "place";
@@ -113,7 +114,7 @@ const GLACIER_FILTER = [
  * it never draws a false edge either. An empty collection draws nothing.
  */
 export const GLACIER_OUTLINE_SOURCE_ID = "mimir-glacier-outlines";
-export const GLACIER_OUTLINE_DATA_URL = "/data/glacier-outlines.geojson";
+export const GLACIER_OUTLINE_DATA_URL = appUrl("data/glacier-outlines.geojson");
 /** CC BY 4.0 asks for the source, a link to the licence, and a note of changes. */
 export const GLACIER_OUTLINE_ATTRIBUTION =
   '<a href="https://www.natt.is/en/resources/open-data" target="_blank" rel="noopener">IS 50V Vatnafar, Náttúrufræðistofnun</a>, simplified ' +

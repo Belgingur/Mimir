@@ -106,6 +106,7 @@ import {
   modelFraming,
   modelResolutionMeters,
 } from "../lib/modelConfig";
+import { appFolderUrl } from "../lib/appUrl";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -449,10 +450,12 @@ export class InhouseCatalogController {
   // Inhouse root / URL helpers
   // ---------------------------------------------------------------------------
 
+  /** The origin or folder the catalog is under: VITE_INHOUSE_ROOT, else the
+   *  folder Mímir itself is served from. */
   getInhouseRoot(): string {
     return this.deps.inhouseRoot
       ? this.deps.inhouseRoot.replace(/\/$/, "")
-      : "";
+      : appFolderUrl();
   }
 
   getVariableBaseUrl(

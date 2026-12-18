@@ -8,6 +8,16 @@ message and its GitHub release notes.
 
 ## Unreleased
 
+## 2026.12.1
+
+- A build runs from any folder of a site, not only from its root: scripts,
+  station lists, place names, icons, glacier outlines and the forecast catalog
+  are all looked up beside `index.html`.
+- The language is no longer read from the first part of the address (`/is`,
+  `/en`). Use `?lang=is`, which works wherever Mímir is served from.
+- The bundled sample dataset opens without a load error on a fresh visit.
+- Development-only dependency updates.
+
 ## 2026.12.0
 
 - The map outlines Iceland's ice caps, built from the IS 50V Vatnafar layer of

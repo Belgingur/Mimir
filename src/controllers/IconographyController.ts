@@ -31,6 +31,7 @@ import { getIconGridForZoom } from "../lib/zoomSteps";
 
 import type { InhouseManifest } from "../lib/inhouseTypes";
 import type * as WeatherLayers from "weatherlayers-gl";
+import { appUrl } from "../lib/appUrl";
 
 /** Widget scale on phone-sized maps: fits ~1.5× the places, still legible. */
 const COMPACT_ICON_SCALE = 0.8;
@@ -584,15 +585,15 @@ export class IconographyController {
 
   /**
    * Load named places for the given model. Tries a model-specific file first
-   * (e.g. /data/stations-BEL-IS.json), then falls back to /data/cities.json.
+   * (e.g. data/stations-BEL-IS.json), then falls back to data/cities.json.
    * Re-loads only when the model changes.
    */
   private async _loadCitiesForModel(model: string): Promise<void> {
     if (this._citiesLoadedFor === model) return;
 
     const urls = model
-      ? [`/data/stations-${model}.json`, "/data/cities.json"]
-      : ["/data/cities.json"];
+      ? [appUrl(`data/stations-${model}.json`), appUrl("data/cities.json")]
+      : [appUrl("data/cities.json")];
 
     for (const url of urls) {
       try {
@@ -654,7 +655,7 @@ export class IconographyController {
   }
 
   static iconUrl(code: string): string {
-    return `/weather-icons/${code}.png`;
+    return appUrl(`weather-icons/${code}.png`);
   }
 
   static iconDescriptor(code: string): {

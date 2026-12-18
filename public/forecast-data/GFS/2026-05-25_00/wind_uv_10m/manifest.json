@@ -19,7 +19,7 @@
   ],
   "format": "webp",
   "prefix": "wind_uv_10m_",
-  "count": 121,
+  "count": 31,
   "fileTemplate": "wind_uv_10m_{index:03d}.webp",
   "shape": {
     "width": 1440,
